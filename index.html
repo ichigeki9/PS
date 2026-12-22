@@ -1040,7 +1040,7 @@
     </div>
     <div class="team-grid">
       <div class="team-member reveal-up">
-        <div class="avatar"><img src="karolina.jpg" alt="Karolina Mróz" style="width:100%; height:100%; object-fit:cover;"></div>
+        <div class="avatar"><img src="karolina.jpg" alt="Karolina Mróz" loading="lazy" decoding="async" width="840" height="1260" style="width:100%; height:100%; object-fit:cover;"></div>
         <span class="eyebrow role-eyebrow">Współzałożycielka</span>
         <h3>Karolina Mróz</h3>
         <div class="role">Psycholog, psycholog sportu</div>
@@ -1049,7 +1049,7 @@
         <p class="bio">Moja pasja do psychologii wynika z ogromnej ciekawości drugiego człowieka, jego historii, możliwości i sposobów postrzegania świata. W swojej pracy szczególnie cenię indywidualne podejście, budowanie relacji opartej na zaufaniu oraz wzmacnianie mocnych stron. Wierzę, że każdy człowiek posiada zasoby, które odpowiednio rozwijane mogą stać się źródłem siły, sprawczości i pozytywnej zmiany.</p>
       </div>
       <div class="team-member reveal-up">
-        <div class="avatar"><img src="patryk.jpg" alt="Patryk Karpiński" style="width:100%; height:100%; object-fit:cover;"></div>
+        <div class="avatar"><img src="patryk.jpg" alt="Patryk Karpiński" loading="lazy" decoding="async" width="840" height="1260" style="width:100%; height:100%; object-fit:cover;"></div>
         <span class="eyebrow role-eyebrow">Współzałożyciel</span>
         <h3>Patryk Karpiński</h3>
         <div class="role">Psycholog, trener</div>
@@ -1093,27 +1093,26 @@
         </div>
 
         <div class="social-row">
-          <a href="#">Instagram</a>
-          <a href="#">LinkedIn</a>
-          <a href="#">Facebook</a>
+          <a href="https://www.instagram.com/psychologowiesportu/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=61597842089653" target="_blank" rel="noopener">Facebook</a>
         </div>
       </div>
 
-      <form class="contact-form reveal-up" onsubmit="event.preventDefault(); this.querySelector('.form-note').textContent='Dziękujemy! Odezwiemy się wkrótce.';">
+      <form class="contact-form reveal-up" id="contact-form" action="https://formspree.io/f/xaejlwzn" method="POST">
         <div class="form-row">
           <div class="field">
             <label for="name">Imię i nazwisko</label>
-            <input id="name" type="text" required placeholder="Jan Kowalski">
+            <input id="name" name="imie_nazwisko" type="text" required placeholder="Jan Kowalski">
           </div>
           <div class="field">
             <label for="email">E-mail</label>
-            <input id="email" type="email" required placeholder="jan@przyklad.pl">
+            <input id="email" name="email" type="email" required placeholder="jan@przyklad.pl">
           </div>
         </div>
         <div class="form-row">
           <div class="field full">
             <label for="topic">Jestem</label>
-            <select id="topic">
+            <select id="topic" name="jestem">
               <option>Zawodniczką / zawodnikiem</option>
               <option>Trenerem / trenerką</option>
               <option>Przedstawicielem klubu</option>
@@ -1124,11 +1123,13 @@
         <div class="form-row">
           <div class="field full">
             <label for="msg">Wiadomość</label>
-            <textarea id="msg" required placeholder="Napisz, w czym możemy pomóc..."></textarea>
+            <textarea id="msg" name="wiadomosc" required placeholder="Napisz, w czym możemy pomóc..."></textarea>
           </div>
         </div>
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="_subject" value="Nowa wiadomość ze strony Psychologowie Sportu">
         <button type="submit" class="form-submit">Wyślij wiadomość</button>
-        <p class="form-note">Formularz demonstracyjny — podłącz go do własnej skrzynki e-mail lub systemu mailingowego.</p>
+        <p class="form-note"></p>
       </form>
     </div>
   </div>
@@ -1161,12 +1162,41 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Psychologowie Sportu. Wszelkie prawa zastrzeżone.</span>
-      <span>Projekt strony — wersja demonstracyjna</span>
     </div>
   </div>
 </footer>
 
 <script>
+  // Formularz kontaktowy — Formspree
+  (() => {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+    const note = form.querySelector('.form-note');
+    const btn = form.querySelector('.form-submit');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Wysyłanie...';
+      note.textContent = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) throw new Error();
+        form.reset();
+        note.textContent = 'Dziękujemy! Odezwiemy się wkrótce.';
+      } catch {
+        note.textContent = 'Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz do nas bezpośrednio.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  })();
+
   // Intro sequence
   window.addEventListener('load', () => {
     const intro = document.getElementById('intro');
